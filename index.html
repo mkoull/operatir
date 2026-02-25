@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operatir</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-content">
+      <a href="#" class="logo">Operatir</a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>Welcome to Operatir</h1>
+      <p>Simple. Fast. Reliable.</p>
+      <a href="#features" class="btn">Learn More</a>
+    </div>
+  </header>
+
+  <section id="features" class="features">
+    <div class="container">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Fast</h3>
+          <p>Built for speed from the ground up. No bloat, no unnecessary overhead.</p>
+        </div>
+        <div class="card">
+          <h3>Secure</h3>
+          <p>Security-first design keeps your data safe and your mind at ease.</p>
+        </div>
+        <div class="card">
+          <h3>Scalable</h3>
+          <p>Grows with you from prototype to production without breaking a sweat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="container">
+      <h2>About</h2>
+      <p>Operatir is built to help you get things done. We believe in tools that stay out of your way and let you focus on what matters.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <h2>Get in Touch</h2>
+      <form onsubmit="event.preventDefault(); alert('Thanks! We\'ll be in touch.');">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea placeholder="Your Message" rows="4" required></textarea>
+        <button type="submit" class="btn">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Operatir. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
