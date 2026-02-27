@@ -3,74 +3,447 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Operatir</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Operatir &mdash; Pipeline Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0D0D0D; --surface:#1A1A1A; --border:#2A2A2A;
+      --gold:#C9A84C; --gold-hover:#D4B85C;
+      --text:#E8E4DD; --muted:#8A8178; --content-bg:#F5F3EF;
+      --font-body:'Inter',sans-serif; --font-head:'Playfair Display',serif;
+      --r:6px; --t:0.2s ease;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+    a{color:var(--gold);text-decoration:none}a:hover{color:var(--gold-hover)}
+    .container{max-width:1200px;margin:0 auto;padding:0 24px;width:100%}
+
+    /* === BUTTONS === */
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:transparent;color:var(--gold);border:1.5px solid var(--gold);border-radius:var(--r);font-family:var(--font-body);font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background var(--t),color var(--t),border-color var(--t)}
+    .btn:hover{background:var(--gold-hover);border-color:var(--gold-hover);color:var(--bg)}
+    .btn-sm{padding:6px 14px;font-size:.7rem}
+    .btn-solid{background:var(--gold);color:var(--bg)}
+    .btn-solid:hover{background:var(--gold-hover);border-color:var(--gold-hover)}
+
+    /* === HEADER === */
+    header{background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .logo-group{display:flex;align-items:center;gap:12px}
+    .logo-icon svg{width:32px;height:32px}
+    .logo-text{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);letter-spacing:.02em}
+    .logo-text span{color:var(--gold)}
+    .header-nav{display:flex;align-items:center;gap:24px}
+    .header-nav a{color:var(--muted);font-size:.85rem;font-weight:500;text-transform:uppercase;letter-spacing:.06em;transition:color var(--t)}
+    .header-nav a:hover,.header-nav a.active{color:var(--gold)}
+    .header-user{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.8rem;font-weight:700;cursor:pointer}
+
+    /* === TABS === */
+    .tabs-bar{background:var(--bg);border-bottom:1px solid var(--border)}
+    .tabs{display:flex;list-style:none}
+    .tabs button{background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:14px 24px;cursor:pointer;transition:color var(--t);position:relative}
+    .tabs button:hover{color:var(--text)}
+    .tabs button.active{color:var(--gold)}
+    .tabs button.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold)}
+
+    /* === KPI BAR === */
+    .kpi-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 0}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+    .kpi-card{text-align:center;padding:12px 8px}
+    .kpi-value{font-family:var(--font-head);font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1.2}
+    .kpi-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+    .kpi-change{font-size:.72rem;margin-top:2px}
+    .kpi-change.up{color:#5cb85c}.kpi-change.down{color:#d9534f}
+
+    /* === MAIN === */
+    .main-content{flex:1;padding:28px 0}
+    .content-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+    .content-header h2{font-family:var(--font-head);font-size:1.5rem;font-weight:600;color:var(--text)}
+    .content-actions{display:flex;gap:10px}
+
+    /* === FILTERS === */
+    .filters-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+    .filter-input,.filter-select{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:.85rem;padding:8px 14px;border-radius:var(--r);outline:none;transition:border-color var(--t)}
+    .filter-input:focus,.filter-select:focus{border-color:var(--gold)}
+    .filter-input{width:260px}
+    .filter-select{min-width:140px;cursor:pointer}
+    .filter-select option{background:var(--surface)}
+
+    /* === TABLE === */
+    .table-wrapper{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+    table{width:100%;border-collapse:collapse}
+    thead{background:var(--bg)}
+    thead th{padding:12px 16px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+    thead th:hover{color:var(--gold)}
+    thead th .sort-icon{margin-left:4px;font-size:.65rem}
+    tbody tr{border-bottom:1px solid var(--border);transition:background var(--t);cursor:pointer}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:rgba(201,168,76,.04)}
+    tbody td{padding:14px 16px;font-size:.88rem;color:var(--text);vertical-align:middle}
+    .deal-name{font-weight:600}.company{color:var(--muted);font-size:.8rem}
+
+    /* === BADGES === */
+    .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+    .badge-discovery{background:rgba(100,149,237,.15);color:#6495ed}
+    .badge-proposal{background:rgba(201,168,76,.15);color:var(--gold)}
+    .badge-negotiation{background:rgba(255,165,0,.15);color:#ffa500}
+    .badge-closed-won{background:rgba(92,184,92,.15);color:#5cb85c}
+    .badge-closed-lost{background:rgba(217,83,79,.15);color:#d9534f}
+    .badge-qualified{background:rgba(155,89,182,.15);color:#9b59b6}
+
+    /* === PRIORITY === */
+    .priority-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+    .priority-high{background:#d9534f}.priority-medium{background:var(--gold)}.priority-low{background:#5cb85c}
+
+    /* === PROGRESS === */
+    .progress-bar{width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+    .progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s ease}
+
+    /* === PAGINATION === */
+    .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-top:1px solid var(--border);font-size:.82rem;color:var(--muted)}
+    .pagination-btns{display:flex;gap:6px}
+    .pagination-btns button{background:none;border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:var(--r);font-size:.78rem;cursor:pointer;transition:all var(--t)}
+    .pagination-btns button:hover{border-color:var(--gold);color:var(--gold)}
+    .pagination-btns button.active{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+
+    /* === MODAL === */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;width:100%;max-width:600px;max-height:85vh;overflow-y:auto}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:var(--bg);border-bottom:1px solid var(--border);border-radius:10px 10px 0 0}
+    .modal-header h3{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--text)}
+    .modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:4px;line-height:1}
+    .modal-close:hover{color:var(--gold)}
+    .modal-body{padding:24px}
+    .form-group{margin-bottom:18px}
+    .form-group label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:.9rem;padding:10px 14px;border-radius:var(--r);outline:none;transition:border-color var(--t)}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold)}
+    .form-group select option{background:var(--bg)}
+    .form-group textarea{resize:vertical;min-height:80px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border)}
+
+    /* === DETAIL MODAL === */
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .detail-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+    .detail-value{font-size:.95rem;color:var(--text)}
+    .detail-notes{grid-column:1/-1;margin-top:8px;padding-top:16px;border-top:1px solid var(--border)}
+    .detail-notes p{color:var(--muted);font-size:.88rem}
+
+    /* === FOOTER === */
+    footer{background:var(--bg);border-top:1px solid var(--border);padding:18px 0;text-align:center;font-size:.78rem;color:var(--muted)}
+    footer span{color:var(--gold)}
+
+    /* === RESPONSIVE === */
+    @media(max-width:900px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.form-row,.detail-grid{grid-template-columns:1fr}}
+    @media(max-width:640px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.header-nav{display:none}.filter-input{width:100%}.filters-row{flex-direction:column;align-items:stretch}.content-header{flex-direction:column;align-items:flex-start}.table-wrapper{overflow-x:auto}table{min-width:700px}}
+  </style>
 </head>
 <body>
 
-  <nav>
-    <div class="container nav-content">
-      <a href="#" class="logo">Operatir</a>
-      <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <header class="hero">
-    <div class="container">
-      <h1>Welcome to Operatir</h1>
-      <p>Simple. Fast. Reliable.</p>
-      <a href="#features" class="btn">Learn More</a>
+  <!-- HEADER -->
+  <header>
+    <div class="container header-inner">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="10" r="4" stroke="#C9A84C" stroke-width="1.8" fill="none"/>
+            <circle cx="6" cy="24" r="3" stroke="#C9A84C" stroke-width="1.8" fill="none"/>
+            <circle cx="26" cy="24" r="3" stroke="#C9A84C" stroke-width="1.8" fill="none"/>
+            <circle cx="16" cy="26" r="3" stroke="#C9A84C" stroke-width="1.8" fill="none"/>
+            <line x1="16" y1="14" x2="7.5" y2="21.5" stroke="#C9A84C" stroke-width="1.2"/>
+            <line x1="16" y1="14" x2="24.5" y2="21.5" stroke="#C9A84C" stroke-width="1.2"/>
+            <line x1="16" y1="14" x2="16" y2="23" stroke="#C9A84C" stroke-width="1.2"/>
+            <line x1="8.5" y1="23" x2="14" y2="25" stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+            <line x1="23.5" y1="23" x2="18" y2="25" stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="logo-text">Operati<span>r</span></div>
+      </div>
+      <nav class="header-nav">
+        <a href="#" class="active">Pipeline</a>
+        <a href="#">Analytics</a>
+        <a href="#">Contacts</a>
+        <a href="#">Settings</a>
+      </nav>
+      <div class="header-user" title="User profile">MK</div>
     </div>
   </header>
 
-  <section id="features" class="features">
+  <!-- TABS -->
+  <div class="tabs-bar">
     <div class="container">
-      <h2>Features</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Fast</h3>
-          <p>Built for speed from the ground up. No bloat, no unnecessary overhead.</p>
+      <ul class="tabs" role="tablist">
+        <li><button class="active" role="tab" data-tab="all" onclick="switchTab(this)">All Deals</button></li>
+        <li><button role="tab" data-tab="active" onclick="switchTab(this)">Active</button></li>
+        <li><button role="tab" data-tab="won" onclick="switchTab(this)">Won</button></li>
+        <li><button role="tab" data-tab="lost" onclick="switchTab(this)">Lost</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- KPI BAR -->
+  <div class="kpi-bar">
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-value">$2.4M</div><div class="kpi-label">Pipeline Value</div><div class="kpi-change up">+12.3%</div></div>
+        <div class="kpi-card"><div class="kpi-value">47</div><div class="kpi-label">Active Deals</div><div class="kpi-change up">+5</div></div>
+        <div class="kpi-card"><div class="kpi-value">68%</div><div class="kpi-label">Win Rate</div><div class="kpi-change up">+3.1%</div></div>
+        <div class="kpi-card"><div class="kpi-value">24</div><div class="kpi-label">Avg Days to Close</div><div class="kpi-change down">-2 days</div></div>
+        <div class="kpi-card"><div class="kpi-value">$51K</div><div class="kpi-label">Avg Deal Size</div><div class="kpi-change up">+8.7%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="container">
+      <div class="content-header">
+        <h2>Deal Pipeline</h2>
+        <div class="content-actions">
+          <button class="btn btn-sm" onclick="exportTable()">Export</button>
+          <button class="btn btn-sm btn-solid" onclick="openAddModal()">+ New Deal</button>
         </div>
-        <div class="card">
-          <h3>Secure</h3>
-          <p>Security-first design keeps your data safe and your mind at ease.</p>
-        </div>
-        <div class="card">
-          <h3>Scalable</h3>
-          <p>Grows with you from prototype to production without breaking a sweat.</p>
+      </div>
+
+      <div class="filters-row">
+        <input type="text" class="filter-input" id="searchInput" placeholder="Search deals..." oninput="filterTable()">
+        <select class="filter-select" id="stageFilter" onchange="filterTable()">
+          <option value="">All Stages</option>
+          <option value="Discovery">Discovery</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Proposal">Proposal</option>
+          <option value="Negotiation">Negotiation</option>
+          <option value="Closed Won">Closed Won</option>
+          <option value="Closed Lost">Closed Lost</option>
+        </select>
+        <select class="filter-select" id="priorityFilter" onchange="filterTable()">
+          <option value="">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select class="filter-select" id="ownerFilter" onchange="filterTable()">
+          <option value="">All Owners</option>
+          <option value="Sarah Chen">Sarah Chen</option>
+          <option value="Mike Ross">Mike Ross</option>
+          <option value="Lisa Park">Lisa Park</option>
+          <option value="James Cole">James Cole</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">Deal <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(1)">Value <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(2)">Stage <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(3)">Priority <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(4)">Progress <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(5)">Owner <span class="sort-icon">&#9662;</span></th>
+              <th onclick="sortTable(6)">Close Date <span class="sort-icon">&#9662;</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dealTableBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span id="pageInfo"></span>
+          <div class="pagination-btns" id="paginationBtns"></div>
         </div>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section id="about" class="about">
-    <div class="container">
-      <h2>About</h2>
-      <p>Operatir is built to help you get things done. We believe in tools that stay out of your way and let you focus on what matters.</p>
+  <!-- ADD / EDIT MODAL -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Deal</h3>
+        <button class="modal-close" onclick="closeAddModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label>Deal Name</label><input type="text" id="formDeal" placeholder="e.g. Enterprise License"></div>
+          <div class="form-group"><label>Company</label><input type="text" id="formCompany" placeholder="e.g. Acme Corp"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Value ($)</label><input type="number" id="formValue" placeholder="e.g. 50000"></div>
+          <div class="form-group"><label>Stage</label>
+            <select id="formStage"><option>Discovery</option><option>Qualified</option><option>Proposal</option><option>Negotiation</option><option>Closed Won</option><option>Closed Lost</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Priority</label>
+            <select id="formPriority"><option>High</option><option>Medium</option><option>Low</option></select>
+          </div>
+          <div class="form-group"><label>Owner</label>
+            <select id="formOwner"><option>Sarah Chen</option><option>Mike Ross</option><option>Lisa Park</option><option>James Cole</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Close Date</label><input type="date" id="formDate"></div>
+          <div class="form-group"><label>Progress (%)</label><input type="number" id="formProgress" min="0" max="100" placeholder="e.g. 50"></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea id="formNotes" placeholder="Any additional notes..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-sm btn-solid" onclick="saveDeal()">Save Deal</button>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <section id="contact" class="contact">
-    <div class="container">
-      <h2>Get in Touch</h2>
-      <form onsubmit="event.preventDefault(); alert('Thanks! We\'ll be in touch.');">
-        <input type="text" placeholder="Your Name" required>
-        <input type="email" placeholder="Your Email" required>
-        <textarea placeholder="Your Message" rows="4" required></textarea>
-        <button type="submit" class="btn">Send</button>
-      </form>
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">Deal Details</h3>
+        <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="detailGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" onclick="closeDetailModal()">Close</button>
+        <button class="btn btn-sm btn-solid" id="detailEditBtn">Edit Deal</button>
+      </div>
     </div>
-  </section>
+  </div>
 
+  <!-- FOOTER -->
   <footer>
-    <div class="container">
-      <p>&copy; 2026 Operatir. All rights reserved.</p>
-    </div>
+    <div class="container">&copy; 2026 <span>Operatir</span>. All rights reserved. &mdash; Pipeline Intelligence Platform</div>
   </footer>
 
+  <script>
+  // === DATA ===
+  const deals=[
+    {id:1,name:"Enterprise License",company:"Nexus Corp",value:185000,stage:"Negotiation",priority:"High",progress:85,owner:"Sarah Chen",date:"2026-03-15",notes:"Final contract review. Legal reviewing terms."},
+    {id:2,name:"Platform Migration",company:"Atlas Industries",value:240000,stage:"Proposal",priority:"High",progress:60,owner:"Mike Ross",date:"2026-04-01",notes:"Submitted technical proposal. Awaiting CTO feedback."},
+    {id:3,name:"Data Analytics Suite",company:"Pinnacle Group",value:95000,stage:"Discovery",priority:"Medium",progress:25,owner:"Lisa Park",date:"2026-05-10",notes:"Initial discovery call completed. Scheduling demo."},
+    {id:4,name:"Cloud Infrastructure",company:"Vertex Labs",value:320000,stage:"Qualified",priority:"High",progress:40,owner:"James Cole",date:"2026-03-28",notes:"Qualified lead. Budget confirmed by VP of Engineering."},
+    {id:5,name:"Security Audit",company:"Shield Corp",value:75000,stage:"Closed Won",priority:"Medium",progress:100,owner:"Sarah Chen",date:"2026-02-20",notes:"Deal closed. Kickoff meeting scheduled for next week."},
+    {id:6,name:"API Integration",company:"FlowTech",value:42000,stage:"Proposal",priority:"Low",progress:50,owner:"Mike Ross",date:"2026-04-15",notes:"Custom API integration proposal sent."},
+    {id:7,name:"ML Pipeline Setup",company:"DataForge AI",value:160000,stage:"Discovery",priority:"High",progress:15,owner:"Lisa Park",date:"2026-06-01",notes:"Early-stage discussions. Strong interest from ML team."},
+    {id:8,name:"SaaS Migration",company:"Legacy Systems Inc",value:110000,stage:"Negotiation",priority:"Medium",progress:75,owner:"James Cole",date:"2026-03-20",notes:"Price negotiation in progress. Discount requested."},
+    {id:9,name:"DevOps Toolchain",company:"AgileWorks",value:55000,stage:"Closed Won",priority:"Low",progress:100,owner:"Sarah Chen",date:"2026-02-10",notes:"Signed contract. Onboarding complete."},
+    {id:10,name:"Compliance Platform",company:"RegTech Solutions",value:200000,stage:"Qualified",priority:"High",progress:35,owner:"Mike Ross",date:"2026-05-20",notes:"Qualified. Regulatory requirements documented."},
+    {id:11,name:"CRM Overhaul",company:"SalesMotion",value:88000,stage:"Closed Lost",priority:"Medium",progress:0,owner:"Lisa Park",date:"2026-02-05",notes:"Lost to competitor. Price was the deciding factor."},
+    {id:12,name:"IoT Dashboard",company:"SensorNet",value:135000,stage:"Proposal",priority:"Medium",progress:55,owner:"James Cole",date:"2026-04-22",notes:"Dashboard mockups shared. Awaiting stakeholder review."},
+    {id:13,name:"E-Commerce Redesign",company:"ShopFront",value:72000,stage:"Discovery",priority:"Low",progress:20,owner:"Sarah Chen",date:"2026-06-15",notes:"Exploring redesign scope. Competitive analysis in progress."},
+    {id:14,name:"Data Warehouse",company:"InsightCo",value:195000,stage:"Negotiation",priority:"High",progress:80,owner:"Mike Ross",date:"2026-03-10",notes:"Near close. Final pricing discussion tomorrow."},
+    {id:15,name:"Mobile App v2",company:"AppFirst",value:68000,stage:"Qualified",priority:"Medium",progress:30,owner:"Lisa Park",date:"2026-05-05",notes:"Qualified lead. Feature requirements gathered."},
+    {id:16,name:"Network Overhaul",company:"ConnectAll",value:250000,stage:"Closed Lost",priority:"High",progress:0,owner:"James Cole",date:"2026-01-30",notes:"Lost. Client went with in-house solution."},
+    {id:17,name:"AI Chatbot",company:"TalkSmart",value:47000,stage:"Proposal",priority:"Low",progress:45,owner:"Sarah Chen",date:"2026-04-30",notes:"Proposal under review by their product team."},
+    {id:18,name:"Kubernetes Setup",company:"CloudNine",value:82000,stage:"Discovery",priority:"Medium",progress:10,owner:"Mike Ross",date:"2026-06-20",notes:"Initial meeting scheduled. Assessing infrastructure needs."}
+  ];
+
+  // === STATE ===
+  let currentPage=1,perPage=10,sortCol=-1,sortAsc=true,activeTab='all',editingId=null;
+
+  // === HELPERS ===
+  function stageClass(s){return{Discovery:'discovery',Qualified:'qualified',Proposal:'proposal',Negotiation:'negotiation','Closed Won':'closed-won','Closed Lost':'closed-lost'}[s]||'discovery'}
+  function fmt(n){return '$'+n.toLocaleString()}
+
+  function getFiltered(){
+    const q=document.getElementById('searchInput').value.toLowerCase();
+    const s=document.getElementById('stageFilter').value;
+    const p=document.getElementById('priorityFilter').value;
+    const o=document.getElementById('ownerFilter').value;
+    return deals.filter(d=>{
+      if(activeTab==='active'&&(d.stage==='Closed Won'||d.stage==='Closed Lost'))return false;
+      if(activeTab==='won'&&d.stage!=='Closed Won')return false;
+      if(activeTab==='lost'&&d.stage!=='Closed Lost')return false;
+      if(q&&!d.name.toLowerCase().includes(q)&&!d.company.toLowerCase().includes(q))return false;
+      if(s&&d.stage!==s)return false;
+      if(p&&d.priority!==p)return false;
+      if(o&&d.owner!==o)return false;
+      return true;
+    });
+  }
+
+  function renderTable(){
+    let f=getFiltered();
+    if(sortCol>=0){const k=['name','value','stage','priority','progress','owner','date'][sortCol];f.sort((a,b)=>{let va=a[k],vb=b[k];if(typeof va==='string'){va=va.toLowerCase();vb=vb.toLowerCase()}if(va<vb)return sortAsc?-1:1;if(va>vb)return sortAsc?1:-1;return 0})}
+    const total=f.length,tp=Math.max(1,Math.ceil(total/perPage));
+    if(currentPage>tp)currentPage=tp;
+    const st=(currentPage-1)*perPage,pg=f.slice(st,st+perPage);
+    document.getElementById('dealTableBody').innerHTML=pg.map(d=>`
+      <tr onclick="openDetail(${d.id})">
+        <td><div class="deal-name">${d.name}</div><div class="company">${d.company}</div></td>
+        <td>${fmt(d.value)}</td>
+        <td><span class="badge badge-${stageClass(d.stage)}">${d.stage}</span></td>
+        <td><span class="priority-dot priority-${d.priority.toLowerCase()}"></span>${d.priority}</td>
+        <td><div class="progress-bar"><div class="progress-fill" style="width:${d.progress}%"></div></div>${d.progress}%</td>
+        <td>${d.owner}</td>
+        <td>${d.date}</td>
+        <td><button class="btn btn-sm" onclick="event.stopPropagation();openEditModal(${d.id})">Edit</button></td>
+      </tr>`).join('');
+    document.getElementById('pageInfo').textContent=total===0?'No deals found':`Showing ${st+1}\u2013${Math.min(st+perPage,total)} of ${total} deals`;
+    let bh=`<button onclick="changePage(-1)">\u2039 Prev</button>`;
+    for(let i=1;i<=tp;i++)bh+=`<button class="${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+    bh+=`<button onclick="changePage(1)">Next \u203a</button>`;
+    document.getElementById('paginationBtns').innerHTML=bh;
+  }
+
+  // === TABS ===
+  function switchTab(btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeTab=btn.dataset.tab;currentPage=1;renderTable()}
+
+  // === SORT / FILTER / PAGE ===
+  function sortTable(c){if(sortCol===c)sortAsc=!sortAsc;else{sortCol=c;sortAsc=true}renderTable()}
+  function filterTable(){currentPage=1;renderTable()}
+  function changePage(d){const tp=Math.max(1,Math.ceil(getFiltered().length/perPage));currentPage=Math.max(1,Math.min(tp,currentPage+d));renderTable()}
+  function goToPage(p){currentPage=p;renderTable()}
+
+  // === ADD / EDIT MODAL ===
+  function openAddModal(){editingId=null;document.getElementById('modalTitle').textContent='New Deal';['formDeal','formCompany','formValue','formDate','formProgress','formNotes'].forEach(id=>document.getElementById(id).value='');document.getElementById('formStage').value='Discovery';document.getElementById('formPriority').value='Medium';document.getElementById('formOwner').value='Sarah Chen';document.getElementById('addModal').classList.add('open')}
+  function openEditModal(id){const d=deals.find(x=>x.id===id);if(!d)return;editingId=id;document.getElementById('modalTitle').textContent='Edit Deal';document.getElementById('formDeal').value=d.name;document.getElementById('formCompany').value=d.company;document.getElementById('formValue').value=d.value;document.getElementById('formStage').value=d.stage;document.getElementById('formPriority').value=d.priority;document.getElementById('formOwner').value=d.owner;document.getElementById('formDate').value=d.date;document.getElementById('formProgress').value=d.progress;document.getElementById('formNotes').value=d.notes;document.getElementById('addModal').classList.add('open')}
+  function closeAddModal(){document.getElementById('addModal').classList.remove('open');editingId=null}
+  function saveDeal(){
+    const n=document.getElementById('formDeal').value.trim(),co=document.getElementById('formCompany').value.trim(),v=parseInt(document.getElementById('formValue').value)||0,s=document.getElementById('formStage').value,p=document.getElementById('formPriority').value,o=document.getElementById('formOwner').value,dt=document.getElementById('formDate').value,pr=parseInt(document.getElementById('formProgress').value)||0,nt=document.getElementById('formNotes').value.trim();
+    if(!n){alert('Deal name is required.');return}
+    if(editingId){const d=deals.find(x=>x.id===editingId);Object.assign(d,{name:n,company:co,value:v,stage:s,priority:p,owner:o,date:dt,progress:pr,notes:nt})}
+    else{deals.push({id:Math.max(...deals.map(d=>d.id))+1,name:n,company:co,value:v,stage:s,priority:p,owner:o,date:dt,progress:pr,notes:nt})}
+    closeAddModal();renderTable();
+  }
+
+  // === DETAIL MODAL ===
+  function openDetail(id){
+    const d=deals.find(x=>x.id===id);if(!d)return;
+    document.getElementById('detailTitle').textContent=d.name;
+    document.getElementById('detailGrid').innerHTML=`
+      <div class="detail-item"><div class="detail-label">Company</div><div class="detail-value">${d.company}</div></div>
+      <div class="detail-item"><div class="detail-label">Value</div><div class="detail-value">${fmt(d.value)}</div></div>
+      <div class="detail-item"><div class="detail-label">Stage</div><div class="detail-value"><span class="badge badge-${stageClass(d.stage)}">${d.stage}</span></div></div>
+      <div class="detail-item"><div class="detail-label">Priority</div><div class="detail-value"><span class="priority-dot priority-${d.priority.toLowerCase()}"></span>${d.priority}</div></div>
+      <div class="detail-item"><div class="detail-label">Progress</div><div class="detail-value"><div class="progress-bar"><div class="progress-fill" style="width:${d.progress}%"></div></div> ${d.progress}%</div></div>
+      <div class="detail-item"><div class="detail-label">Owner</div><div class="detail-value">${d.owner}</div></div>
+      <div class="detail-item"><div class="detail-label">Close Date</div><div class="detail-value">${d.date}</div></div>
+      <div class="detail-notes"><div class="detail-label">Notes</div><p>${d.notes}</p></div>`;
+    document.getElementById('detailEditBtn').onclick=()=>{closeDetailModal();openEditModal(id)};
+    document.getElementById('detailModal').classList.add('open');
+  }
+  function closeDetailModal(){document.getElementById('detailModal').classList.remove('open')}
+
+  // === EXPORT CSV ===
+  function exportTable(){
+    const f=getFiltered(),h=['Deal','Company','Value','Stage','Priority','Progress','Owner','Close Date','Notes'];
+    const rows=f.map(d=>[d.name,d.company,d.value,d.stage,d.priority,d.progress+'%',d.owner,d.date,d.notes]);
+    const csv=[h,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='operatir-pipeline.csv';a.click();
+  }
+
+  // === MODAL DISMISS ===
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('open');editingId=null}}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));editingId=null}});
+
+  // === INIT ===
+  renderTable();
+  </script>
 </body>
 </html>
